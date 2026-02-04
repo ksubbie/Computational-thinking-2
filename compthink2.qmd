@@ -1,0 +1,287 @@
+```{r}
+library(tidyverse)
+library(here)
+```
+
+# 1. Conditionals
+
+## 1.1 "if else" Statements
+
+```{r}
+x <- 5
+
+# Check if the value of x is greater than 10
+if(x > 10)
+{ 
+  # Paste takes the value stored in x and combines that with a character string
+  print(paste(x, "is greater than 10")) 
+} else
+{ 
+  print(paste(x, "is less than or equal to 10")) 
+}
+```
+
+### Question 1.1
+
+```{r}
+x <- 11 #value is changed to 11
+
+# Check if the value of x is greater than 10
+if(x > 10)
+{ 
+  # Paste takes the value stored in x and combines that with a character string
+  print(paste(x, "is greater than 10")) 
+} else
+{ 
+  print(paste(x, "is less than or equal to 10")) 
+}
+```
+
+When x = 11, the output is "11 is greater than 10".
+
+### Using traceback() for Errors
+
+```{r}
+x <- 5
+
+# Check if the value of x is greater than 10
+if(x > 10)
+{ 
+  # If x is > 10, multiple x by 2
+  print(x*2)
+} else
+{ 
+  # If x is not > 10, divide x by 2  
+  print(x/2) 
+}
+```
+
+#\`\`\`{r eval} #x \<- "five"
+
+# Check if the value of x is greater than 10
+
+The document was not rendering unless I did this following chunk with the hashtags
+
+#if(x \> 10)\
+#{\
+\# \# If x is \> 10, multiple x by 2\
+\# print(x\*2)\
+#} else\
+#{\
+\# If x is not \> 10, divide x by 2\
+print(x/2)\
+#}\
+#\`\`\`
+
+#### Adding Another Condition
+
+```{r}
+# define a variable
+x <- 9
+
+# check the value of x using nested if-else statements
+if (x < 10) {
+  # if x is less than 10
+  print("x is less than 10")
+} else {
+  # if x is exactly equal to 10
+  if (x == 10) {
+    print("x is 10!!!")
+  } else {
+    # if x is greater than 10
+    print("x is greater than 10")
+  }
+}
+```
+
+When x = 10, output is
+
+```         
+"x is 10!!!"
+```
+
+When x = 11, output is
+
+```         
+"x is greater than 10"
+```
+
+When x = 9, output is
+
+```         
+"x is less than 10"
+```
+
+```{r}
+vec <- c(9, 10, 11, 12)
+
+# For 1 through the length of the vector "vec" 
+for (i in 1:length(vec)) {
+  
+  # check the value of using nested if-else statements
+  if (vec[i] < 10) {
+    # if the element is less than 10
+    print("value is less than 10")
+  } else {
+    # if the element is exactly equal to 10
+    if (vec[i] == 10) {
+      # if the element equals 10
+      print("value is 10!!!")
+    } else {
+      # if the element is greater than 10
+      print("value is greater than 10")
+    }
+  }
+  
+}
+```
+
+### Question 1.2 Create a New "for" Loop + "if else" Statement
+
+```{r}
+y <- c(-2, 42, 0, 10)
+
+# For 1 through the length of the vector "vec" 
+for (i in 1:length(y)) {
+  
+  # check the value of using nested if-else statements
+  if (y[i] < 0) {
+    # if the element is less than zero
+    print("value is negative")
+  } else {
+    # if the element is exactly equal to zero
+    if (y[i] == 0) {
+      # if the element equals 0
+      print("value is 0")
+    } else {
+      # if the element is greater than zero
+      print("value is positive")
+    }
+  }
+  
+}
+```
+
+## 1.2 "case_when()" and Pikas
+
+```{r}
+library(lterdatasampler)
+library(tidyverse)
+```
+
+### Question 1.3 How Do the Researchers Measure Pika Stress?
+
+### Question 1.4 What Does a Row Represent in this Data?
+
+### Categorize Stress
+
+```{r}
+# Make a histogram
+nwt_pikas %>% 
+  ggplot(aes(x = concentration_pg_g)) +
+  # Add the histogram geom, which only needs an x-axis
+  # Choose a binwidth of 500 picogram GCM/gram
+  geom_histogram(binwidth = 500,
+                 fill = "white",
+                 color = "black")
+```
+
+```{r}
+# Make a scatterplot with jittered points
+nwt_pikas %>% 
+  # We're adding a little placeholder axis just so we can see the point distribution
+  ggplot(aes(x ="Placeholder", 
+             y = concentration_pg_g)) +
+  # Add the geom_jitter geom
+  geom_jitter(width = 0.1)
+```
+
+```{r}
+nwt_pikas_categ <- nwt_pikas %>% 
+  # Call the new column stress_category
+  mutate(stress_category = case_when(
+    # When the value is > 5000, make the new column's value "Stressed!!!!"
+    concentration_pg_g > 5000 ~ "Stressed!!!!!!",
+    # Otherwise, make the new column's value "Chill"
+    .default = "Chill"
+  ))
+
+# Check out the first 6 rows, but remove the utm columns just for visibility
+head(nwt_pikas_categ %>% select(-c(utm_easting, utm_northing)))
+```
+
+### Question 1.5 Remake the Scatterplot
+
+```{r}
+# Make a scatterplot with jittered points
+nwt_pikas %>% 
+  # Added the pika categories where it had previously said "placeholder"
+  ggplot(aes(x = "nwt_pikas_categ", 
+             y = concentration_pg_g)) +
+  # Add the geom_jitter geom
+  geom_jitter(width = 0.1)
+```
+
+```{r}
+nwt_pikas_categ2 <- nwt_pikas_categ %>% 
+  # Create a new column called month
+  # then, extract the month from the date using the month() function
+  mutate(month = month(date)) %>% 
+  # Lastly, relocate the month column after the date column so it's more easily visible to us
+  relocate(month, .after = date)
+
+head(nwt_pikas_categ2)
+```
+
+```{r}
+nwt_pikas_summerstress <- nwt_pikas_categ2 %>% 
+  mutate(summer_stress_category = case_when(
+    (month == 6 | month == 7) & concentration_pg_g > 5000 ~ "Early summer stress",
+    (month == 6 | month == 7) & concentration_pg_g <= 5000 ~ "Early summer chill",
+    (month == 8 | month == 9) & concentration_pg_g > 5000 ~ "Late summer stress",
+    (month == 8 | month == 9) & concentration_pg_g <= 5000 ~ "Late summer chill",
+    .default = "NA"
+  ))
+
+head(nwt_pikas_summerstress)
+```
+
+```{r}
+# Make a scatterplot with jittered points
+nwt_pikas_summerstress %>% 
+  # We're adding a little placeholder axis just so we can see the point distribution
+  ggplot(aes(x = month, 
+             y = concentration_pg_g,
+             color = summer_stress_category)) +
+  # Add the geom_jitter geom
+  geom_jitter(width = 0.1)
+```
+
+# 2. DIY a "for" Loop and an "if else" statement/ "case_when()"
+
+## Question 2.1 What Dataset is Being Used?
+
+Abalone landings from the Customizing ggplots Assignment
+
+```{r}
+abalone <- read.csv("https://raw.githubusercontent.com/ds4eeb/DataViz2-graphcustomization/refs/heads/master/abalone_landings.csv")
+```
+
+## For Loop
+
+### Question 2.2 Describing the "for" Loop
+
+### Question 2.3 Applying the "for" Loop
+
+```{r}
+
+```
+
+## "if else" / "case_when()"
+
+### Question 2.4 Describing the "if else"/ "case_when()"
+
+### Question 2.5 Applying the "if else"/ "case_when()"
+
+```{install.packages("LaTeX")}
+```
